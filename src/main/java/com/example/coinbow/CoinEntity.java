@@ -7,7 +7,10 @@ import java.util.Optional;
 import java.util.WeakHashMap;
 
 import eu.pb4.polymer.core.api.entity.PolymerEntity;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,7 +27,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import xyz.nucleoid.packettweaker.PacketContext;
 
 /**
  * Подброшенная монетка. Если в неё попадает стрела, стрела рикошетит
@@ -39,7 +41,7 @@ public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity
     // Сколько рикошетов уже сделала каждая стрела
     private static final Map<AbstractArrow, Integer> HITS = new WeakHashMap<>();
 
-    // Как монетку видят игроки без мода (снежок, ищем по имени)
+    // Как монетку видят игроки без мода (снежок, ищем в реестре по имени)
     private static EntityType<?> visualType;
 
     public CoinEntity(EntityType<? extends CoinEntity> type, Level level) {
@@ -49,7 +51,8 @@ public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity
     @Override
     public EntityType<?> getPolymerEntityType(PacketContext context) {
         if (visualType == null) {
-            visualType = EntityType.byString("snowball").orElseThrow();
+            visualType = BuiltInRegistries.ENTITY_TYPE.getValue(
+                    Identifier.withDefaultNamespace("snowball"));
         }
         return visualType;
     }
@@ -121,7 +124,7 @@ public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity
         arrow.setBaseDamage(2.0 + BONUS_DAMAGE * hits);
 
         arrow.setCritArrow(true);
-        arrow.markHurt();
+        arrow.push(0.0, 0.0, 0.0); // помечает стрелу, чтобы клиенты увидели новое направление
     }
 
     private Vec3 findAim(ServerLevel level, AbstractArrow arrow, Vec3 from) {
