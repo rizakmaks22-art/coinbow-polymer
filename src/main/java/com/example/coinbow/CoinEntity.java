@@ -29,7 +29,7 @@ import xyz.nucleoid.packettweaker.PacketContext;
 /**
  * Подброшенная монетка. Если в неё попадает стрела, стрела рикошетит
  * в другую монетку (приоритет) или в ближайшего моба, получая бонус урона.
- * Для игроков без модов монетка выглядит как летящий снежок с золотым самородком.
+ * Для игроков без модов монетка выглядит как летящий снежок.
  */
 public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity {
     private static final int MAX_AGE = 40;            // тиков жизни (2 секунды)
@@ -39,13 +39,19 @@ public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity
     // Сколько рикошетов уже сделала каждая стрела
     private static final Map<AbstractArrow, Integer> HITS = new WeakHashMap<>();
 
+    // Как монетку видят игроки без мода (снежок, ищем по имени)
+    private static EntityType<?> visualType;
+
     public CoinEntity(EntityType<? extends CoinEntity> type, Level level) {
         super(type, level);
     }
 
     @Override
     public EntityType<?> getPolymerEntityType(PacketContext context) {
-        return EntityType.SNOWBALL;
+        if (visualType == null) {
+            visualType = EntityType.byString("snowball").orElseThrow();
+        }
+        return visualType;
     }
 
     @Override
@@ -115,7 +121,7 @@ public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity
         arrow.setBaseDamage(2.0 + BONUS_DAMAGE * hits);
 
         arrow.setCritArrow(true);
-        arrow.hurtMarked = true;
+        arrow.markHurt();
     }
 
     private Vec3 findAim(ServerLevel level, AbstractArrow arrow, Vec3 from) {
