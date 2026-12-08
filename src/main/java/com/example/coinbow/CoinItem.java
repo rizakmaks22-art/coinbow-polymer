@@ -1,6 +1,8 @@
 package com.example.coinbow;
 
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
+import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -12,10 +14,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** Серверный предмет: у игрока без модов выглядит как золотой самородок. */
+/** Серверный предмет: у игрока без модов выглядит как монетка (через пакет текстур) или как самородок. */
 public class CoinItem extends SimplePolymerItem {
     public CoinItem(Properties properties) {
         super(properties, Items.GOLD_NUGGET);
+    }
+
+    @Override
+    public Identifier getPolymerItemModel(ItemStack stack, PacketContext context) {
+        return CoinBowMod.id("coin");
     }
 
     @Override
