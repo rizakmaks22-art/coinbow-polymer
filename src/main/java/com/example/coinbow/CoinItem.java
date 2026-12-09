@@ -1,8 +1,6 @@
 package com.example.coinbow;
 
 import eu.pb4.polymer.core.api.item.SimplePolymerItem;
-import net.fabricmc.fabric.api.networking.v1.context.PacketContext;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,11 +16,6 @@ import net.minecraft.world.phys.Vec3;
 public class CoinItem extends SimplePolymerItem {
     public CoinItem(Properties properties) {
         super(properties, Items.GOLD_NUGGET);
-    }
-
-    @Override
-    public Identifier getPolymerItemModel(ItemStack stack, PacketContext context) {
-        return CoinBowMod.id("coin");
     }
 
     @Override
