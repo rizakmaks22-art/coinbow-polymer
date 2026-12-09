@@ -17,7 +17,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
@@ -30,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Подброшенная монетка. Если в неё попадает стрела, стрела рикошетит
- * в другую монетку (приоритет) или в ближайшего моба, получая бонус урона.
+ * в другую монетку (приоритет) или в ближайшую живую цель (моб или игрок,
+ * кроме стрелка), получая бонус урона.
  * Для игроков без модов монетка выглядит как летящий снежок.
  */
 public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity {
@@ -140,9 +140,9 @@ public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity
             return coin.get().getBoundingBox().getCenter();
         }
 
-        // 2) ближайший живой моб (игроков не трогаем)
+        // 2) ближайшая живая цель: моб или игрок (кроме стрелка)
         Optional<LivingEntity> mob = level.getEntitiesOfClass(LivingEntity.class, area,
-                        e -> e.isAlive() && e != shooter && !(e instanceof Player) && canSee(level, from, e))
+                        e -> e.isAlive() && e != shooter && canSee(level, from, e))
                 .stream()
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(this)));
         return mob.map(e -> e.getBoundingBox().getCenter()).orElse(null);
