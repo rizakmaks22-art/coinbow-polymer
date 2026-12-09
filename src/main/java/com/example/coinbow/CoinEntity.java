@@ -29,8 +29,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Подброшенная монетка. Если в неё попадает стрела, стрела рикошетит
- * в другую монетку (приоритет) или в ближайшую живую цель (моб или игрок,
- * кроме стрелка), получая бонус урона.
+ * в другую монетку (приоритет) или в ближайшую живую цель (моб или игрок),
+ * получая бонус урона. Стрела никогда не летит в стрелка и не пролетает
+ * через него по пути к цели.
  * Для игроков без модов монетка выглядит как летящий снежок.
  */
 public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity {
@@ -133,7 +134,9 @@ public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity
 
         // 1) другая монетка: цепочки комбо
         Optional<CoinEntity> coin = level.getEntitiesOfClass(CoinEntity.class, area,
-                        c -> c != this && c.isAlive() && canSee(level, from, c))
+                        c -> c != this && c.isAlive()
+                                && canSee(level, from, c)
+                                && !crossesShooter(shooter, from, c))
                 .stream()
                 .min(Comparator.comparingDouble(c -> c.distanceToSqr(this)));
         if (coin.isPresent()) {
@@ -142,10 +145,19 @@ public class CoinEntity extends ThrowableItemProjectile implements PolymerEntity
 
         // 2) ближайшая живая цель: моб или игрок (кроме стрелка)
         Optional<LivingEntity> mob = level.getEntitiesOfClass(LivingEntity.class, area,
-                        e -> e.isAlive() && e != shooter && canSee(level, from, e))
+                        e -> e.isAlive() && e != shooter
+                                && canSee(level, from, e)
+                                && !crossesShooter(shooter, from, e))
                 .stream()
                 .min(Comparator.comparingDouble(e -> e.distanceToSqr(this)));
         return mob.map(e -> e.getBoundingBox().getCenter()).orElse(null);
+    }
+
+    /** true, если на прямой от монетки к цели стоит стрелок (стрела пролетела бы через него). */
+    private boolean crossesShooter(Entity shooter, Vec3 from, Entity target) {
+        if (shooter == null) return false;
+        Vec3 to = target.getBoundingBox().getCenter();
+        return shooter.getBoundingBox().inflate(0.3).clip(from, to).isPresent();
     }
 
     private boolean canSee(ServerLevel level, Vec3 from, Entity target) {
